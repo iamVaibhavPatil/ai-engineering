@@ -11,11 +11,11 @@ def render(body):
     for i,b in enumerate(body.split(chr(96)*3)):
         if i%2:
             lang,src=b.split('\n',1)
-            out.append('<pre><small>'+e(lang)+'</small><code>'+e(src.strip())+'</code></pre>')
+            out.append('<pre><code>'+e(src.strip())+'</code></pre>')
             continue
         for para in b.strip().split('\n\n'):
             if not para:continue
-            if para.startswith('## '):out.append('<h2>'+inline(para[3:])+'</h2>')
+            if para.startswith('## '):out.append('<h3>'+inline(para[3:])+'</h3>')
             elif para.startswith('> '):out.append('<blockquote>'+inline(para[2:])+'</blockquote>')
             elif para.startswith('!['):
                 alt,src=para[2:-1].split('](')
@@ -23,21 +23,55 @@ def render(body):
                 out.append(f'<figure><a href="data:image/svg+xml;base64,{enc}" download="{Path(src).name}"><img alt="{e(alt)}" src="data:image/svg+xml;base64,{enc}"></a></figure>')
             else:out.append('<p>'+inline(para)+'</p>')
     return ''.join(out)
-nav=[];articles=[];titles=[]
-for p in sorted((root/'chapters').glob('*.md')):
-    n=p.stem
-    title,body=p.read_text().split('\n',1)
-    title=title[2:]
-    titles.append(f'- [{n} · {title}](chapters/{n}.md)')
-    group={'01':'I / Foundations','04':'II / Application state','08':'III / Agents','12':'IV / Production','15':'Appendix'}.get(n,'')
-    if group:nav.append('<small>'+group+'</small>')
-    nav.append(f'<a href="#c{n}"><b>{n}</b>{e(title)}</a>')
-    articles.append(f'<article id="c{n}"><small>{"Chapter" if n!="15" else "Appendix"} / {n}</small><h1>{e(title)}</h1>'+render(body)+'</article>')
-nav.append('<a href="#source"><b>+</b>Lab source code</a>')
-articles.append('<article id="source"><small>Appendix / Code</small><h1>Lab source code</h1><p>Save each example in a labs folder with the filename shown. The repository includes them ready to run.</p>')
-for f in sorted((root/'labs').iterdir()):
-    if f.suffix in ['.mjs','.py']:articles.append('<details><summary>'+e(f.name)+'</summary><pre><code>'+e(f.read_text())+'</code></pre></details>')
-articles.append('</article>')
-template=(root/'reader.html.in').read_text()
-(root/'index.html').write_text(template.replace('NAVIGATION',''.join(nav)).replace('ARTICLES',''.join(articles)))
-(root/'README.md').write_text((root/'guide.md.in').read_text().replace('CONTENTS','\n'.join(titles)))
+
+def outline(topics):
+    blocks = ['<details><summary>Topic outline · includes planned lessons</summary>']
+    for topic in topics:
+        title, rows = topic.strip().split('\n\n')
+        blocks.append(f'<h3>{e(title.split(" · ", 1)[1])}</h3>')
+        for row in rows.splitlines():
+            field, value = re.fullmatch(r'- \*\*(.+?)\*\* — (.+)', row).groups()
+            blocks.append(f'<p><strong>{e(field)}</strong> — {e(value)}</p>')
+    return ''.join(blocks) + '</details>'
+
+
+nav, articles, readings = [], [], []
+
+
+def add_reading(key, part, title, body):
+    nav.append(f'<li><a href="#{key}">{e(title)}</a></li>')
+    articles.append(f'<article id="{key}"><small>{e(part)}</small><h2>{e(title)}</h2>'
+                    f'{body}<footer><a href="#top">Back to top</a></footer></article>')
+
+
+def chapter(path, part, extra=''):
+    heading, body = (root/path).read_text().split('\n', 1)
+    title = heading.removeprefix('# ')
+    readings.append(f'- [{title}]({path})')
+    add_reading('c' + Path(path).stem, part, title, render(body) + extra)
+
+
+for part in (root/'CURRICULUM.md').read_text().split('\n## ')[1:]:
+    opening, *topics = part.split('\n### ')
+    label, intro = opening.split('\n\n', 1)
+    readings.append(f'\n**{label}**\n')
+    paths = re.findall(r'\((chapters/[\w-]+\.md)\)', intro)
+    if not paths:
+        raise ValueError(f'No reading linked in {label}')
+    for path in paths:
+        chapter(path, label, outline(topics) if path == paths[-1] else '')
+
+readings.append('\n**Appendix**\n')
+chapter('chapters/15.md', 'Appendix')
+examples = []
+for path in sorted((root/'labs').iterdir()):
+    if path.suffix in {'.mjs', '.py'}:
+        examples.append(f'<details><summary>labs/{e(path.name)}</summary>'
+                        f'<pre><code>{e(path.read_text())}</code></pre></details>')
+add_reading('source', 'Appendix', 'Lab source code', ''.join(examples))
+
+template = (root/'templates/reader.in').read_text()
+(root/'index.html').write_text(template.replace('CONTENTS', ''.join(nav))
+                              .replace('ARTICLES', '\n'.join(articles)))
+(root/'README.md').write_text((root/'guide.md.in').read_text()
+                              .replace('CONTENTS', '\n'.join(readings).strip()))

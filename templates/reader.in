@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Engineering</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:72ch;margin:auto;padding:3rem 1.25rem;color:#242928;background:#fffefa;font:19px/1.65 Georgia,serif}
+h1,h2,h3{line-height:1.2;text-wrap:balance}
+h1{font-size:2.5em;margin:0}
+h2{font-size:1.85em;margin:.4em 0 1em}
+h3{font-size:1.25em;margin:1.8em 0 .5em}
+a{color:#146055;text-underline-offset:.15em}
+small,summary,nav,footer{font: .87em/1.6 system-ui,sans-serif;color:#475754}
+summary{cursor:pointer;color:#146055}
+nav ul{padding-left:1.6em}
+article{border-top:1px solid #d9ddd8;margin-top:2.5em;padding-top:2em}
+details{margin:1em 0}
+details p{font-size:.92em}
+blockquote{margin:1em 0;padding-left:1em;border-left:3px solid #8bb2a8}
+code{font-size:.86em;overflow-wrap:anywhere}
+pre{background:#f1f4f1;padding:1em;overflow:auto;line-height:1.45}
+figure{margin:2em 0;overflow:auto}
+img{display:block;width:100%;min-width:540px}
+@media(max-width:600px){body{font-size:17px;padding-top:1.6em}}
+@media print{details,nav,footer{display:none}article{break-before:page}pre{white-space:pre-wrap}img{min-width:0}}
+</style>
+</head>
+<body>
+<main>
+<h1 id="top">AI Engineering</h1>
+<p>Follow a support ticket from a single model call to a working investigation. Along the way, build a software factory that can check its own work.</p>
+<nav id="contents"><details><summary>Contents</summary><ul>CONTENTS</ul></details></nav>
+ARTICLES
+</main>
+</body>
+</html>

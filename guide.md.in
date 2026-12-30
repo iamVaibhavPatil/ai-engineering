@@ -1,33 +1,40 @@
 # AI Engineering
-A reading-first field guide for software developers. Open [index.html](index.html) locally in a browser, or read the Markdown chapters below directly on GitHub. No build, login, placement test or network access is needed to read. External references and model downloads require a connection. All accounts and records are fictional.
+
+**Open `index.html` to read the course.** Double-click it after downloading the repository, or run `open index.html` on macOS. The file works offline. No server, account, model or GPU is required.
+
+On GitHub, start with [Define a useful AI task](chapters/01.md) and follow the readings below. In the HTML reader, just keep scrolling. Expand **Contents** to jump ahead. Each part ends with an optional outline of its full scope, including topics still in development.
+
+## Reading order
 
 CONTENTS
 
-## Reading plan
+## Learn by doing
 
-- First session, chapters 1–5. Understand a request and its costs. Run a model if desired.
-- Second session, chapters 6–10. Follow the application state and tool calls.
-- Third session, chapters 11–14. Trace coding, evaluation and deployment decisions.
-- Optional appendix. Run examples from the repository root. The entire workshop is designed for roughly five to six hours including hands-on work, excluding installation delays.
+First trace a customer complaint back to the records that can resolve it. Then follow the same discipline in the software factory. A specification agent defines success, a coder proposes a change, a reviewer inspects it, QA tests it and an acceptance agent checks the original request end to end. Read the worked traces before trying the examples.
 
-## Relationship to Stanford
+Run these from the repository root with Python 3.10+ or Node.js 20+ as appropriate. They use fictional data and no network.
 
-This independent book uses the [CS329Z Fall 2026 schedule](https://cs329z.stanford.edu/) as a topic checklist for the [playlist supplied by the reader](https://youtube.com/playlist?list=PLPRcF5HR02_U). It is not a transcript, an official Stanford publication or a lecture-by-lecture reconstruction.
+```sh
+python3 labs/investigation.py
+python3 labs/factory.py
+python3 labs/memory.py
+node labs/investigate.mjs
+node labs/retry.mjs
+```
 
-| Syllabus theme | Reading |
-|---|---|
-| Agent foundations and models | 1–2 |
-| Retrieval and tool calling | 7–8 |
-| Frameworks, scaffolds and agent memory | 6, 9 |
-| Multi-agent systems, optimization | 5, 10, 13 |
-| Data, evaluation, safety and benchmark design | 11–12 |
-| Software and proactive agents | 10–11 |
-| Additional local and hosted engineering | 3–5, 13–14 |
+The first script compares two answers to the same ticket. The factory uses scripted roles so you can reproduce a rejected patch and a successful revision. The remaining examples demonstrate scoped memory, a bounded tool loop and retry behavior.
 
-## Maintenance
+For optional local model experiments, follow [Run open weights on a Mac](chapters/03.md) and the [lab appendix](chapters/15.md). Model downloads need internet access and enough memory. Hosted calls are optional and may cost money.
 
-Edit chapters/*.md and figures/*.svg, then run **python3 build.py**. The dependency-free builder recreates index.html and README.md. Edit guide.md.in for this introduction, reader.html.in for layout. Use two-digit filenames in reading order. The renderer supports the subset used here: one title, paragraphs separated by blank lines, level-two headings, fenced code, inline code, blockquotes, links and standalone SVG images. Add source links and a runnable example when behavior changes. Run **python3 check.py**. Review the generated diff and commit sources and output together. Keep credentials, customer data and model weights out of Git.
+## How the book is built
 
-## Edition
+This independent textbook draws on [Stanford CS329Z](https://cs329z.stanford.edu/). It covers inference and engineering with existing weights. Assessments are optional.
 
-2026-12-30 · First reading edition. Recheck linked documentation before upgrading runtimes or using hosted services. Local examples use Node 20+ and Python 3.10+. Hosted calls require separate provider credentials and can incur charges.
+Edit the Markdown in `chapters/`. [CURRICULUM.md](CURRICULUM.md) supplies the part order, reading links and topic outlines. Add an available reading to its part's introductory paragraph. Keep examples in `labs/` and SVG diagrams in `figures/`. The templates are `templates/reader.in` and `guide.md.in`.
+
+```sh
+python3 build.py
+python3 check.py
+```
+
+The builder generates this README and a single standalone `index.html`. The checker rebuilds both, validates navigation and diagrams, and runs the offline examples. It needs both Python and Node.js.

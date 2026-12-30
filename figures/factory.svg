@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 298" role="img">
+<title>Five roles working on one change</title>
+<desc>The supervisor passes a specification to the coder, then a revision through review and QA to acceptance. A failed criterion sends the change back for revision.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#235950"/></marker></defs>
+<rect width="720" height="298" fill="#eef4ef"/>
+<g font-family="Arial,sans-serif" fill="#163c36" text-anchor="middle">
+<text x="360" y="35" font-size="17">Supervisor · one task, fixed criteria, two revisions</text>
+<g fill="white" stroke="#619487">
+<rect x="12" y="72" width="126" height="82"/><rect x="156" y="72" width="119" height="82"/>
+<rect x="293" y="72" width="119" height="82"/><rect x="430" y="72" width="119" height="82"/>
+<rect x="567" y="72" width="141" height="82"/></g>
+<g font-size="17" font-weight="bold"><text x="75" y="104">Specify</text><text x="215" y="104">Code</text><text x="352" y="104">Review</text><text x="489" y="104">QA</text><text x="638" y="104">Accept</text></g>
+<g font-size="15"><text x="75" y="132">Criteria</text><text x="215" y="132">Patch</text><text x="352" y="132">Findings</text><text x="489" y="132">Test results</text><text x="638" y="132">User journey</text></g>
+<g fill="none" stroke="#235950" stroke-width="2" marker-end="url(#arrow)">
+<path d="M138 113h17"/><path d="M275 113h17"/><path d="M412 113h17"/><path d="M549 113h17"/>
+<path d="M635 154v66H215v-65"/><path d="M680 154v104h-75"/></g>
+<path d="M352 154v66M489 154v66" stroke="#235950" stroke-width="2"/>
+<text x="425" y="243" font-size="15">Fail · return evidence to coder</text>
+<text x="596" y="264" text-anchor="end" font-size="16">Pass · ready for human review</text>
+</g></svg>
