@@ -2,7 +2,13 @@
 
 **Open `index.html` to read the course.** Double-click it after downloading the repository, or run `open index.html` on macOS. The file works offline. No server, account, model or GPU is required.
 
-On GitHub, start with [Define a useful AI task](chapters/01.md) and follow the readings below. In the HTML reader, just keep scrolling. Expand **Contents** to jump ahead. Each part ends with an optional outline of its full scope, including topics still in development.
+On GitHub, start with [Define a useful AI task](chapters/01.md) and follow the readings below. In the HTML reader, just keep scrolling. Expand **Contents** to jump ahead. The ten parts contain 55 chapters. Start with a task contract, follow a request into the inference engine, then build and evaluate systems that use the result. The course assumes familiarity with APIs, databases and software testing. No training or weight creation is involved.
+
+## Three ways to work through the book
+
+- **Read in order** for the full sequence. Diagrams, numerical examples and expected traces are in the text. Click a lab command in the reader to inspect its source. You can skip every executable lab without losing the argument.
+- **Debug a model integration** by tracing [tokenization](chapters/05.md), [stream framing](chapters/15.md), [message history](chapters/16.md), [compaction](chapters/18.md) and [tool calls](chapters/26.md).
+- **Build a software factory** by following [agent decisions](chapters/29.md), [coordination](chapters/34.md), [benchmark design](chapters/41.md), [permissions](chapters/50.md) and the [five-role implementation](chapters/54.md).
 
 ## Reading order
 
@@ -10,27 +16,39 @@ CONTENTS
 
 ## Learn by doing
 
-First trace a customer complaint back to the records that can resolve it. Then follow the same discipline in the software factory. A specification agent defines success, a coder proposes a change, a reviewer inspects it, QA tests it and an acceptance agent checks the original request end to end. Read the worked traces before trying the examples.
-
-Run these from the repository root with Python 3.10+ or Node.js 20+ as appropriate. They use fictional data and no network.
+Use Python 3.10+ and Node.js 20+ from the repository root. No package installation is needed for the offline labs. These commands exercise the core mechanisms.
 
 ```sh
-python3 labs/investigation.py
-python3 labs/factory.py
-python3 labs/memory.py
-node labs/investigate.mjs
-node labs/retry.mjs
+python3 labs/tokenizer.py "I pay. I paid."
+python3 labs/attention.py
+node labs/stream.mjs
+python3 labs/context.py
+python3 labs/compact.py
+python3 labs/hybrid.py
+python3 labs/mcp_fixture.py
+python3 labs/evaluate.py
 ```
 
-The first script compares two answers to the same ticket. The factory uses scripted roles so you can reproduce a rejected patch and a successful revision. The remaining examples demonstrate scoped memory, a bounded tool loop and retry behavior.
+The four case studies use synthetic data. The default scripts make no model calls, send no messages and deploy nothing.
 
-For optional local model experiments, follow [Run open weights on a Mac](chapters/03.md) and the [lab appendix](chapters/15.md). Model downloads need internet access and enough memory. Hosted calls are optional and may cost money.
+```sh
+python3 labs/service.py
+python3 labs/research.py
+python3 labs/factory.py
+python3 labs/checkout.py
+python3 labs/reviewer.py
+python3 labs/reminders.py
+```
+
+In the factory, a specification defines success, a coder proposes a change, a reviewer inspects it, QA tests it and acceptance checks the complete user journey. The scripted first patch passes QA and fails acceptance. Revision two repairs it. Run `python3 labs/coordination.py` to see why late approvals must be rejected.
+
+For optional model experiments follow [Chapter 13](chapters/13.md) to install Ollama and obtain the model. With the server running and the default model installed, try `python3 labs/reviewer.py --local`. See the [lab appendix](chapters/appendix.md) for hosted comparisons and local retrieval. Downloads require a network connection and enough storage and memory. Hosted requests can incur charges. Framework snippets and deployments have separate dependencies explained alongside them.
 
 ## How the book is built
 
 This independent textbook draws on [Stanford CS329Z](https://cs329z.stanford.edu/). It covers inference and engineering with existing weights. Assessments are optional.
 
-Edit the Markdown in `chapters/`. [CURRICULUM.md](CURRICULUM.md) supplies the part order, reading links and topic outlines. Add an available reading to its part's introductory paragraph. Keep examples in `labs/` and SVG diagrams in `figures/`. The templates are `templates/reader.in` and `guide.md.in`.
+Edit the Markdown in `chapters/`. [CURRICULUM.md](CURRICULUM.md) supplies the part order, reading links and topic outlines. Keep the numbered links and chapter headings in sync. Keep examples in `labs/` and SVG diagrams in `figures/`. The templates are `templates/reader.in` and `guide.md.in`.
 
 ```sh
 python3 build.py

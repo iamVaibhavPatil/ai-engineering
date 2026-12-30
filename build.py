@@ -3,8 +3,16 @@ from pathlib import Path
 from html import escape as e
 import re, base64
 root=Path(__file__).resolve().parent
+def code_link(match):
+    value = match.group(1)
+    lab = re.search(r"labs/([a-z_]+\.(?:py|mjs))", value)
+    if lab:
+        return f'<a href="#lab-{lab[1]}"><code>{value}</code></a>'
+    return f"<code>{value}</code>"
+
+
 def inline(t):
-    t=re.sub(r'\x60([^\x60]+)\x60',r'<code>\1</code>',e(t))
+    t=re.sub(r'\x60([^\x60]+)\x60',code_link,e(t))
     return re.sub(r'\[([^\]]+)\]\((https://[^)]+)\)',r'<a href="\2" target="_blank" rel="noopener">\1 ↗</a>',t)
 def render(body):
     out=[]
@@ -24,17 +32,6 @@ def render(body):
             else:out.append('<p>'+inline(para)+'</p>')
     return ''.join(out)
 
-def outline(topics):
-    blocks = ['<details><summary>Topic outline · includes planned lessons</summary>']
-    for topic in topics:
-        title, rows = topic.strip().split('\n\n')
-        blocks.append(f'<h3>{e(title.split(" · ", 1)[1])}</h3>')
-        for row in rows.splitlines():
-            field, value = re.fullmatch(r'- \*\*(.+?)\*\* — (.+)', row).groups()
-            blocks.append(f'<p><strong>{e(field)}</strong> — {e(value)}</p>')
-    return ''.join(blocks) + '</details>'
-
-
 nav, articles, readings = [], [], []
 
 
@@ -44,30 +41,31 @@ def add_reading(key, part, title, body):
                     f'{body}<footer><a href="#top">Back to top</a></footer></article>')
 
 
-def chapter(path, part, extra=''):
+def chapter(path, part, number=''):
     heading, body = (root/path).read_text().split('\n', 1)
-    title = heading.removeprefix('# ')
+    title = number + heading.removeprefix('# ')
     readings.append(f'- [{title}]({path})')
-    add_reading('c' + Path(path).stem, part, title, render(body) + extra)
+    add_reading('c' + Path(path).stem, part, title, render(body))
 
 
 for part in (root/'CURRICULUM.md').read_text().split('\n## ')[1:]:
     opening, *topics = part.split('\n### ')
-    label, intro = opening.split('\n\n', 1)
+    label = opening.strip()
+    nav.append(f'<li class="part">{e(label)}</li>')
     readings.append(f'\n**{label}**\n')
-    paths = re.findall(r'\((chapters/[\w-]+\.md)\)', intro)
-    if not paths:
-        raise ValueError(f'No reading linked in {label}')
-    for path in paths:
-        chapter(path, label, outline(topics) if path == paths[-1] else '')
-
+    for topic in topics:
+        n, title, path = re.fullmatch(r'\[(\d+) · (.+)\]\((chapters/\d+\.md)\)', topic.splitlines()[0]).groups()
+        assert path == f'chapters/{n}.md'
+        assert (root/path).read_text().splitlines()[0] == '# ' + title
+        chapter(path, label, n + ' · ')
+nav.append('<li class="part">Appendix</li>')
 readings.append('\n**Appendix**\n')
-chapter('chapters/15.md', 'Appendix')
+chapter('chapters/appendix.md', 'Appendix')
 examples = []
 for path in sorted((root/'labs').iterdir()):
     if path.suffix in {'.mjs', '.py'}:
         examples.append(f'<details><summary>labs/{e(path.name)}</summary>'
-                        f'<pre><code>{e(path.read_text())}</code></pre></details>')
+                        f'<pre id="lab-{e(path.name)}"><code>{e(path.read_text())}</code></pre></details>')
 add_reading('source', 'Appendix', 'Lab source code', ''.join(examples))
 
 template = (root/'templates/reader.in').read_text()

@@ -1,5 +1,7 @@
 from html.parser import HTMLParser
 from pathlib import Path
+import ast
+import json
 import re
 import subprocess
 import sys
@@ -47,12 +49,12 @@ assert len(reader.ids) == len(set(reader.ids))
 assert reader.navigation == reader.articles
 assert {link[1:] for link in reader.links} <= set(reader.ids)
 assert set(reader.articles) == {'c' + p.stem for p in Path('chapters').glob('*.md')} | {'source'}
-assert text.count('Topic outline ·') == 10
-assert text.count('<strong>Concepts</strong>') == 55
+assert len(reader.articles) == 57
+
 
 plan = Path('CURRICULUM.md').read_text()
 assert plan.count('\n## ') == 10
-assert re.findall(r'^### (\d+) ·', plan, re.M) == [f'{i:02}' for i in range(1, 56)]
+assert re.findall(r'^### \[(\d+) ·', plan, re.M) == [f'{i:02}' for i in range(1, 56)]
 for chapter in plan.split('\n### ')[1:]:
     fields = re.findall(r'^- \*\*([^*]+)\*\*', chapter, re.M)
     assert fields[:3] == ['Concepts', 'Diagram', 'Implementation'], chapter[:60]
@@ -66,15 +68,41 @@ figures = list(Path('figures').glob('*.svg'))
 assert reader.images == len(figures)
 for figure in figures:
     ET.parse(figure)
+# Validate embedded snippets separately from runnable programs. Some snippets
+# use values supplied by the surrounding discussion or an optional framework.
+blocks = 0
+for chapter in sorted(Path("chapters").glob("*.md")):
+    md = chapter.read_text()
+    assert md.count("```") % 2 == 0 and "## " in md, chapter
+    for path in re.findall(r"labs/[\w.]+", md):
+        assert Path(path).is_file(), (chapter, path)
+    for lang, snippet in re.findall(r"```(\w+)\n(.*?)```", md, re.S):
+        if lang == "python":
+            ast.parse(snippet, filename=str(chapter))
+        elif lang in {"json", "jsonl"}:
+            for item in ([snippet] if lang == "json" else snippet.splitlines()):
+                json.loads(item)
+        elif lang in {"js", "javascript"}:
+            subprocess.run(["node", "--input-type=module", "--check"],
+                           input=snippet, text=True, check=True)
+        else:
+            continue
+        blocks += 1
+
 for example in Path('labs').glob('*.mjs'):
     subprocess.run(['node', '--check', str(example)], check=True)
-for example in ['labs/retry.mjs', 'labs/investigate.mjs']:
-    subprocess.run(['node', example], check=True)
-for example in ['labs/memory.py', 'labs/investigation.py']:
-    subprocess.run([sys.executable, example], check=True)
-result = subprocess.run([sys.executable, 'labs/factory.py'], check=True,
-                        capture_output=True, text=True)
-print(result.stdout)
-assert "Return to coder: Separate purchases remain distinct" in result.stdout
-assert result.stdout.endswith("Accepted for human review\n")
-print('Reader, 55 topics, diagrams, JS syntax and offline examples passed')
+# Only explicit offline commands belong here. request.mjs and retrieve.mjs
+# connect to services and must never run as an implicit build step.
+offline = """
+agent attention checkout compact context coordination evaluate factory hybrid investigation
+mcp_fixture memory release reminders research reviewer schedule service tokenizer
+""".split()
+commands = [[sys.executable, "-B", f"labs/{name}.py"] for name in offline]
+commands += [["node", f"labs/{name}.mjs"] for name in ("retry", "investigate", "stream")]
+for command in commands:
+    result = subprocess.run(command, check=True, stdout=subprocess.PIPE, text=True, timeout=15)
+    if command[-1] == "labs/factory.py":
+        assert "Return to coder: Separate purchases remain distinct" in result.stdout
+        assert result.stdout.endswith("Accepted for human review\n")
+    print("Passed", command[-1])
+print(f"55 chapters, {len(figures)} diagrams, {blocks} snippet checks and {len(commands)} offline labs passed")

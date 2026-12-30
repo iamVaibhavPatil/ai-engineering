@@ -14,7 +14,7 @@ h3{font-size:1.25em;margin:1.8em 0 .5em}
 a{color:#146055;text-underline-offset:.15em}
 small,summary,nav,footer{font: .87em/1.6 system-ui,sans-serif;color:#475754}
 summary{cursor:pointer;color:#146055}
-nav ul{padding-left:1.6em}
+nav ul{padding-left:0;list-style:none}nav li{padding:.12em 0}nav li.part{margin-top:1em;font-weight:600}article{scroll-margin-top:1em}article footer{display:flex;justify-content:space-between}h2,h3,summary{overflow-wrap:anywhere}
 article{border-top:1px solid #d9ddd8;margin-top:2.5em;padding-top:2em}
 details{margin:1em 0}
 details p{font-size:.92em}
@@ -30,7 +30,7 @@ img{display:block;width:100%;min-width:540px}
 <body>
 <main>
 <h1 id="top">AI Engineering</h1>
-<p>Follow a support ticket from a single model call to a working investigation. Along the way, build a software factory that can check its own work.</p>
+<p>55 chapters on inference, retrieval, agents and production systems. Read straight through or jump to a chapter. The worked examples require no model or GPU.</p>
 <nav id="contents"><details><summary>Contents</summary><ul>CONTENTS</ul></details></nav>
 ARTICLES
 </main>
